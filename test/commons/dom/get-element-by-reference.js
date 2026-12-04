@@ -125,4 +125,29 @@ describe('dom.getElementByReference', () => {
 
     assert.equal(result, expected);
   });
+  it('should find a target in the same shadow root as the link', () => {
+    fixture.innerHTML = '<div id="host"></div>';
+    const shadow = fixture
+      .querySelector('#host')
+      .attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<a href="#target">Hi</a><div id="target"></div>';
+    const result = axe.commons.dom.getElementByReference(
+      shadow.querySelector('a'),
+      'href'
+    );
+    assert.equal(result, shadow.querySelector('#target'));
+  });
+
+  it('should prefer a document target over a shadow root target', () => {
+    fixture.innerHTML = '<div id="host"></div><main id="target"></main>';
+    const shadow = fixture
+      .querySelector('#host')
+      .attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<a href="#target">Hi</a><div id="target"></div>';
+    const result = axe.commons.dom.getElementByReference(
+      shadow.querySelector('a'),
+      'href'
+    );
+    assert.equal(result, fixture.querySelector('main'));
+  });
 });
