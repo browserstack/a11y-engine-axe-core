@@ -9,6 +9,7 @@ describe('dom.isSkipLink', () => {
 
     if (baseEl) {
       baseEl.parentNode.removeChild(baseEl);
+      baseEl = null;
     }
   });
 
@@ -128,5 +129,59 @@ describe('dom.isSkipLink', () => {
     axe._tree = axe.utils.getFlattenedTree(fixture);
     const node = fixture.querySelector('a');
     assert.isFalse(axe.commons.dom.isSkipLink(node));
+  });
+  it('should return true for a skip link in a nested shadow root before a page link', () => {
+    fixture.innerHTML =
+      '<div id="skip-host"></div><main id="target"><a href="/page">New Page</a></main>';
+    const outer = fixture
+      .querySelector('#skip-host')
+      .attachShadow({ mode: 'open' });
+    outer.innerHTML = '<div></div>';
+    const inner = outer.querySelector('div').attachShadow({ mode: 'open' });
+    inner.innerHTML = '<a href="#target">Skip to content</a>';
+    axe._tree = axe.utils.getFlattenedTree(fixture);
+    assert.isTrue(axe.commons.dom.isSkipLink(inner.querySelector('a')));
+  });
+
+  it('should return false for a link in a shadow root after a page link', () => {
+    fixture.innerHTML =
+      '<a href="/page">New Page</a><div id="skip-host"></div><main id="target"></main>';
+    const shadow = fixture
+      .querySelector('#skip-host')
+      .attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<a href="#target">Skip to content</a>';
+    axe._tree = axe.utils.getFlattenedTree(fixture);
+    assert.isFalse(axe.commons.dom.isSkipLink(shadow.querySelector('a')));
+  });
+
+  it('should use flat tree order for a skip link slotted before a page link', () => {
+    fixture.innerHTML =
+      '<div id="skip-host"><a id="skip-link" href="#target">Skip</a></div>';
+    const shadow = fixture
+      .querySelector('#skip-host')
+      .attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<slot></slot><a href="/page">New Page</a>';
+    axe._tree = axe.utils.getFlattenedTree(fixture);
+    assert.isTrue(
+      axe.commons.dom.isSkipLink(fixture.querySelector('#skip-link'))
+    );
+  });
+
+  it('should use values from the current tree when the tree is replaced without clearing the cache', () => {
+    fixture.innerHTML =
+      '<a href="/page">New Page</a><div id="skip-host"></div><main id="target"></main>';
+    let shadow = fixture
+      .querySelector('#skip-host')
+      .attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<a href="#target">Skip to content</a>';
+    axe._tree = axe.utils.getFlattenedTree(fixture);
+    assert.isFalse(axe.commons.dom.isSkipLink(shadow.querySelector('a')));
+
+    fixture.innerHTML =
+      '<div id="skip-host"></div><main id="target"><a href="/page">New Page</a></main>';
+    shadow = fixture.querySelector('#skip-host').attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<a href="#target">Skip to content</a>';
+    axe._tree = axe.utils.getFlattenedTree(fixture);
+    assert.isTrue(axe.commons.dom.isSkipLink(shadow.querySelector('a')));
   });
 });
