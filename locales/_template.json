@@ -1030,7 +1030,10 @@
     },
     "skip-link": {
       "pass": "Skip link target exists",
-      "incomplete": "Skip link target should become visible on activation",
+      "incomplete": {
+        "default": "Skip link target should become visible on activation",
+        "shadowTarget": "Skip link target could not be found from inside the shadow DOM"
+      },
       "fail": "No skip link target"
     },
     "unique-frame-title": {

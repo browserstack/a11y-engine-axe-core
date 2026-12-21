@@ -425,6 +425,56 @@ describe('axe.configure', () => {
       });
     });
 
+    it('should ignore a string incomplete translation for an object message without a default', () => {
+      axe.configure({
+        locale: {
+          lang: 'lol',
+          checks: {
+            banana: {
+              incomplete: 'vegetables'
+            }
+          }
+        }
+      });
+
+      assert.deepEqual(axe._audit.data.checks.banana.messages.incomplete, {
+        foo: 'a',
+        bar: 'b',
+        baz: 'c'
+      });
+    });
+
+    it('should use a string incomplete translation as the default of an object message, and reset it', () => {
+      axe.configure({
+        checks: [
+          {
+            id: 'apple',
+            evaluate: () => {},
+            metadata: {
+              messages: {
+                pass: 'yay',
+                fail: 'boo',
+                incomplete: { default: 'hidden', other: 'unresolved' }
+              }
+            }
+          }
+        ]
+      });
+      axe.configure({
+        locale: { lang: 'lol', checks: { apple: { incomplete: 'versteckt' } } }
+      });
+      assert.deepEqual(axe._audit.data.checks.apple.messages.incomplete, {
+        default: 'versteckt',
+        other: 'unresolved'
+      });
+
+      axe.resetLocale();
+      assert.deepEqual(axe._audit.data.checks.apple.messages.incomplete, {
+        default: 'hidden',
+        other: 'unresolved'
+      });
+    });
+
     it('sets the lang property', () => {
       axe.configure({
         locale: {

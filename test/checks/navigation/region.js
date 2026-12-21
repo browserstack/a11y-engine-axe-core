@@ -482,4 +482,50 @@ describe('region', () => {
     assert.isTrue(checkEvaluate.apply(checkContext, checkArgs));
     assert.lengthOf(checkContext._relatedNodes, 0);
   });
+  it('should treat a skip link in a nested shadow root as a skip link when page links follow it', () => {
+    fixture.innerHTML =
+      '<div id="target"></div><div role="main" id="main-content"><a href="/page">Page</a></div>';
+    const outer = fixture
+      .querySelector('#target')
+      .attachShadow({ mode: 'open' });
+    outer.innerHTML = '<div></div>';
+    const inner = outer.querySelector('div').attachShadow({ mode: 'open' });
+    inner.innerHTML = '<a href="#main-content">Skip to content</a>';
+    axe.testUtils.flatTreeSetup(fixture);
+    const virtualNode = axe.utils.getNodeFromTree(
+      fixture.querySelector('#target')
+    );
+
+    assert.isTrue(
+      checkEvaluate.call(
+        checkContext,
+        virtualNode.actualNode,
+        null,
+        virtualNode
+      )
+    );
+  });
+  it('should not treat a shadow DOM skip link as a skip link when its target is not rendered', () => {
+    fixture.innerHTML =
+      '<div id="target"></div><div id="host"><div id="main-content">Main</div></div>' +
+      '<div role="main"><a href="/page">Page</a></div>';
+    fixture.querySelector('#host').attachShadow({ mode: 'open' });
+    const shadow = fixture
+      .querySelector('#target')
+      .attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<a href="#main-content">Skip to content</a>';
+    axe.testUtils.flatTreeSetup(fixture);
+    const virtualNode = axe.utils.getNodeFromTree(
+      fixture.querySelector('#target')
+    );
+
+    assert.isFalse(
+      checkEvaluate.call(
+        checkContext,
+        virtualNode.actualNode,
+        null,
+        virtualNode
+      )
+    );
+  });
 });
