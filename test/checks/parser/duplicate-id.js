@@ -39,7 +39,9 @@ describe('duplicate-id', () => {
     fixture.innerHTML = '<div id="target"></div><div id="target"></div>';
     var node = fixture.querySelector('#target');
     assert.isFalse(
-      axe.testUtils.getCheckEvaluate('duplicate-id').call(checkContext, node)
+      axe.testUtils
+        .getCheckEvaluate('duplicate-id')
+        .call(checkContext, node, undefined, new axe.VirtualNode(node))
     );
     assert.isString(checkContext._data);
     assert.equal(checkContext._data, 'target');
