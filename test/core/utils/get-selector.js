@@ -503,6 +503,59 @@ describe('axe.utils.getSelector', () => {
     assert.equal(sel, '#fixture > div');
   });
 
+  // [a11y-critical]: attributes stamped on the page by our own tooling
+  describe('stamped attributes', () => {
+    const stampedAttributes = [
+      'data-percy-element-id',
+      'data-domforge-id',
+      'data-aefg'
+    ];
+
+    stampedAttributes.forEach(att => {
+      it(`should not use ${att}`, () => {
+        const node1 = document.createElement('div');
+        const node2 = document.createElement('div');
+        node1.setAttribute(att, '_abc123');
+        node2.setAttribute(att, '_def456');
+
+        fixtureSetup([node1, node2]);
+        const sel = axe.utils.getSelector(node2);
+
+        assert.equal(sel, 'div:nth-child(2)');
+        const result = document.querySelectorAll(sel);
+        assert.lengthOf(result, 1);
+        assert.equal(result[0], node2);
+      });
+
+      it(`should not count ${att} as a selector feature`, () => {
+        const node = document.createElement('div');
+        node.setAttribute(att, '_abc123');
+        node.setAttribute('data-thing', 'hello');
+        fixtureSetup(node);
+
+        const counted = Object.keys(axe._selectorData.attributes);
+        assert.include(counted, 'data-thing="hello"');
+        assert.lengthOf(
+          counted.filter(atnv => atnv.indexOf(att) !== -1),
+          0
+        );
+      });
+    });
+
+    it('should still use other data attributes on a stamped element', () => {
+      const node1 = document.createElement('div');
+      const node2 = document.createElement('div');
+      stampedAttributes.forEach(att => {
+        node1.setAttribute(att, '_abc123');
+        node2.setAttribute(att, '_def456');
+      });
+      node2.setAttribute('data-thing', 'hello');
+
+      fixtureSetup([node1, node2]);
+      assert.equal(axe.utils.getSelector(node2), 'div[data-thing="hello"]');
+    });
+  });
+
   it('should use href and src attributes, shortened', () => {
     const link1 = document.createElement('a');
     link1.setAttribute('href', '//deque.com/thang/');
