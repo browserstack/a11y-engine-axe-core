@@ -226,15 +226,6 @@ function createSchemas() {
           description: {
             required: true,
             type: 'string'
-          },
-          violationConfidence: {
-            type: 'number'
-          },
-          needsReviewConfidence: {
-            type: 'number'
-          },
-          defaultCategory: {
-            type: 'string'
           }
         }
       }
@@ -302,19 +293,7 @@ function validateRule({ tags, metadata }) {
   return issues;
 }
 
-const miscTags = [
-  'ACT',
-  'experimental',
-  'review-item',
-  'deprecated',
-  'a11y-engine',
-  'a11y-engine-experimental',
-  'advanced',
-  'ai',
-  'new',
-  'medium-accuracy',
-  'high-accuracy'
-];
+const miscTags = ['ACT', 'experimental', 'review-item', 'deprecated'];
 
 const categories = [
   'aria',
@@ -328,10 +307,8 @@ const categories = [
   'sensory-and-visual-cues',
   'structure',
   'tables',
-  'labels',
   'text-alternatives',
-  'time-and-media',
-  'images'
+  'time-and-media'
 ];
 
 const standardsTags = [
