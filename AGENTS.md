@@ -1,3 +1,12 @@
+<!-- [a11y-core]: fork note. Everything below this block is upstream's file. -->
+
+> **This is a fork of axe-core. It builds with npm and grunt, not pnpm.**
+>
+> - Install with `npm ci`, then run `npm run patch`: install scripts are turned off in `.npmrc`, so the patch in `patches/` is not applied on its own.
+> - Build with `npm run build`. Test with `npm test`. Format and lint with `npm run fmt` and `npm run eslint`.
+> - The pnpm instructions below do not apply here. Where they say `pnpm run <script>`, use `npm run <script>`. Do not add a pnpm lockfile or a `packageManager` field.
+> - Every change to fork code needs a tag comment that says what it affects: `// [a11y-critical]: ...`, `[a11y-core]`, `[a11y-domforge]`, `[a11y-ip]` or `[a11y-rule-<name>]`. Keep the comment short. This repository is public.
+
 # axe-core — Claude Code Context
 
 **Last updated:** 2026-03-19
