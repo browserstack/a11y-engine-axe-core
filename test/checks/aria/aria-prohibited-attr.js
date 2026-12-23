@@ -5,6 +5,15 @@ describe('aria-prohibited-attr', () => {
   const checkSetup = axe.testUtils.checkSetup;
   const checkEvaluate = axe.testUtils.getCheckEvaluate('aria-prohibited-attr');
 
+  // a11y-rule-aria-prohibited-attr: the check data also carries reviewPayload
+  // with the accessible name of the element
+  const assertData = (accessibleName, data) => {
+    assert.deepEqual(checkContext._data, {
+      ...data,
+      reviewPayload: { visualHelperData: { accessibleName } }
+    });
+  };
+
   afterEach(() => {
     checkContext.reset();
   });
@@ -14,7 +23,7 @@ describe('aria-prohibited-attr', () => {
       '<div id="target" role="code" aria-hidden="false" aria-label="foo"></div>'
     );
     assert.isTrue(checkEvaluate.apply(checkContext, params));
-    assert.deepEqual(checkContext._data, {
+    assertData('foo', {
       nodeName: 'div',
       role: 'code',
       messageKey: 'hasRoleSingular',
@@ -27,7 +36,7 @@ describe('aria-prohibited-attr', () => {
       '<div id="target" role="code" aria-hidden="false" aria-label="foo">Contents</div>'
     );
     assert.isUndefined(checkEvaluate.apply(checkContext, params));
-    assert.deepEqual(checkContext._data, {
+    assertData('foo', {
       nodeName: 'div',
       role: 'code',
       messageKey: 'hasRoleSingular',
@@ -41,7 +50,7 @@ describe('aria-prohibited-attr', () => {
       '<div id="target" role="code" aria-hidden="false" aria-label="foo" aria-labelledby="foo"></div>'
     );
     assert.isTrue(checkEvaluate.apply(checkContext, params));
-    assert.deepEqual(checkContext._data, {
+    assertData('foo', {
       nodeName: 'div',
       role: 'code',
       messageKey: 'hasRolePlural',
@@ -55,7 +64,7 @@ describe('aria-prohibited-attr', () => {
       '<div id="target" role="code" aria-actions="foo"></div>'
     );
     assert.isTrue(checkEvaluate.apply(checkContext, params));
-    assert.deepEqual(checkContext._data, {
+    assertData('', {
       nodeName: 'div',
       role: 'code',
       messageKey: 'hasRoleSingular',
@@ -75,7 +84,7 @@ describe('aria-prohibited-attr', () => {
       '<div id="target" aria-label="foo">Contents</div>'
     );
     assert.isUndefined(checkEvaluate.apply(checkContext, params));
-    assert.deepEqual(checkContext._data, {
+    assertData('foo', {
       nodeName: 'div',
       role: null,
       messageKey: 'noRoleSingular',
@@ -88,7 +97,7 @@ describe('aria-prohibited-attr', () => {
       '<div id="target" aria-label="foo" aria-labelledby="foo">Contents</div>'
     );
     assert.isUndefined(checkEvaluate.apply(checkContext, params));
-    assert.deepEqual(checkContext._data, {
+    assertData('foo', {
       nodeName: 'div',
       role: null,
       messageKey: 'noRolePlural',
@@ -99,7 +108,7 @@ describe('aria-prohibited-attr', () => {
   it('should return true if element has no role and no text content (singular)', () => {
     const params = checkSetup('<div id="target" aria-label="foo"></div>');
     assert.isTrue(checkEvaluate.apply(checkContext, params));
-    assert.deepEqual(checkContext._data, {
+    assertData('foo', {
       nodeName: 'div',
       role: null,
       messageKey: 'noRoleSingular',
@@ -113,7 +122,7 @@ describe('aria-prohibited-attr', () => {
       '<div id="target" aria-label="foo" aria-labelledby="foo"></div>'
     );
     assert.isTrue(checkEvaluate.apply(checkContext, params));
-    assert.deepEqual(checkContext._data, {
+    assertData('foo', {
       nodeName: 'div',
       role: null,
       messageKey: 'noRolePlural',
@@ -170,7 +179,7 @@ describe('aria-prohibited-attr', () => {
       '<div id="target" role="foo" aria-label="foo"></div>'
     );
     assert.isTrue(checkEvaluate.apply(checkContext, params));
-    assert.deepEqual(checkContext._data, {
+    assertData('foo', {
       nodeName: 'div',
       role: null,
       messageKey: 'noRoleSingular',
@@ -190,7 +199,7 @@ describe('aria-prohibited-attr', () => {
       '<div id="target" role="foo bar" aria-label="foo"></div>'
     );
     assert.isTrue(checkEvaluate.apply(checkContext, params));
-    assert.deepEqual(checkContext._data, {
+    assertData('foo', {
       nodeName: 'div',
       role: null,
       messageKey: 'noRoleSingular',
@@ -304,7 +313,7 @@ describe('aria-prohibited-attr', () => {
         <h1 id="hd">Hello world</h1>
       `);
       assert.isUndefined(checkEvaluate.apply(checkContext, params));
-      assert.deepEqual(checkContext._data, {
+      assertData('Hello world', {
         nodeName: 'div',
         role: null,
         messageKey: 'visibleLabelSingular',
@@ -323,7 +332,7 @@ describe('aria-prohibited-attr', () => {
         <h1 id="hd">Hello world</h1>
       `);
       assert.isTrue(checkEvaluate.apply(checkContext, params));
-      assert.deepEqual(checkContext._data, {
+      assertData('Hello world', {
         nodeName: 'code',
         role: 'code',
         messageKey: 'hasRolePlural',
@@ -338,7 +347,7 @@ describe('aria-prohibited-attr', () => {
         <h1 id="hd">Hello world</h1>
       `);
       assert.isUndefined(checkEvaluate.apply(checkContext, params));
-      assert.deepEqual(checkContext._data, {
+      assertData('Hello world', {
         nodeName: 'code',
         role: null,
         messageKey: 'visibleLabelPlural',
@@ -352,7 +361,7 @@ describe('aria-prohibited-attr', () => {
         <h1 id="hd">Hello world</h1>
       `);
       assert.isUndefined(checkEvaluate.apply(checkContext, params));
-      assert.deepEqual(checkContext._data, {
+      assertData('Hello world', {
         nodeName: 'div',
         role: 'code',
         messageKey: 'visibleLabelSingular',
@@ -394,7 +403,7 @@ describe('aria-prohibited-attr', () => {
         <p id="hd"></p>
       `);
       assert.isTrue(checkEvaluate.apply(checkContext, params));
-      assert.deepEqual(checkContext._data, {
+      assertData('Hello world', {
         nodeName: 'code',
         role: null,
         messageKey: 'noRolePlural',
@@ -416,7 +425,7 @@ describe('aria-prohibited-attr', () => {
         '<div id="target" aria-labelledby="target"></div>'
       );
       assert.isUndefined(checkEvaluate.apply(checkContext, params));
-      assert.deepEqual(checkContext._data, {
+      assertData('', {
         nodeName: 'div',
         role: null,
         messageKey: 'visibleLabelSingular',
@@ -429,7 +438,7 @@ describe('aria-prohibited-attr', () => {
         '<div id="target" aria-labelledby="missing"></div>'
       );
       assert.isUndefined(checkEvaluate.apply(checkContext, params));
-      assert.deepEqual(checkContext._data, {
+      assertData('', {
         nodeName: 'div',
         role: null,
         messageKey: 'unresolvedLabel',
