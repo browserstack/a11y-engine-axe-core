@@ -1,5 +1,7 @@
 describe('dom.getElementByReference', () => {
   const { html, fixtureSetup } = axe.testUtils;
+  // [a11y-rule-skip-link]: the fork's tests below write to the fixture directly
+  const fixture = document.getElementById('fixture');
 
   it('should return null if the attribute is not found', () => {
     fixtureSetup('<a id="link" href="#target">Hi</a>');
