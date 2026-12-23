@@ -6,6 +6,8 @@ describe('aria-valid-attr-value', () => {
   const checkContext = axe.testUtils.MockCheckContext();
   const fixtureSetup = axe.testUtils.fixtureSetup;
   const shadowCheckSetup = axe.testUtils.shadowCheckSetup;
+  // a11y-rule-aria-valid-attr-value: the fork's shadow DOM tests below need this
+  const shadowSupported = axe.testUtils.shadowSupport.v1;
   const validAttrValueCheck = axe.testUtils.getCheckEvaluate(
     'aria-valid-attr-value'
   );
