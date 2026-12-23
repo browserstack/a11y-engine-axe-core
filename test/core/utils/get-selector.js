@@ -542,6 +542,57 @@ describe('axe.utils.getSelector', () => {
       });
     });
 
+    it('should not keep a stamped attribute with a URL value in the index', () => {
+      const node1 = document.createElement('div');
+      const node2 = document.createElement('div');
+      // "src" in the name makes this a URL attribute for the selector index
+      const att = 'data-percy-serialized-attribute-src';
+      node1.setAttribute(att, '/img/one.png');
+      node2.setAttribute(att, '/img/two.png');
+      node2.setAttribute('data-src', '/img/three.png');
+
+      fixtureSetup([node1, node2]);
+      const data = axe._selectorData;
+      const records = [node1, node2].map(
+        node => data._nodeRecords[data._elmToIdx.get(node)]
+      );
+
+      assert.isNull(records[0].urlAttrs);
+      assert.deepEqual(records[1].urlAttrs, { 'data-src': '/img/three.png' });
+      assert.lengthOf(
+        Array.from(data._suffixInfo.keys()).filter(
+          atnv => atnv.indexOf('data-percy-') !== -1
+        ),
+        0
+      );
+      assert.equal(axe.utils.getSelector(node2), 'div[data-src$="three.png"]');
+    });
+
+    it('should skip data-percy- anywhere in the attribute name', () => {
+      const node1 = document.createElement('div');
+      const node2 = document.createElement('div');
+      node2.setAttribute('x-data-percy-id', '_def456');
+
+      fixtureSetup([node1, node2]);
+      assert.equal(axe.utils.getSelector(node2), 'div:nth-child(2)');
+    });
+
+    [
+      'data-aefg-note',
+      'data-aefgx',
+      'my-data-aefg',
+      'x-data-domforge-id'
+    ].forEach(att => {
+      it(`should still use ${att}, which only looks like a stamp`, () => {
+        const node1 = document.createElement('div');
+        const node2 = document.createElement('div');
+        node2.setAttribute(att, 'hello');
+
+        fixtureSetup([node1, node2]);
+        assert.equal(axe.utils.getSelector(node2), `div[${att}="hello"]`);
+      });
+    });
+
     it('should still use other data attributes on a stamped element', () => {
       const node1 = document.createElement('div');
       const node2 = document.createElement('div');
