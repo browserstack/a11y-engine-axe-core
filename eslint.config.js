@@ -416,6 +416,8 @@ module.exports = [
       '**/node_modules/*',
       '**/tmp/*',
       'patches/*',
+      // [a11y-core]: the fork still builds with grunt, so this task stays
+      'build/tasks/aria-supported.js',
       'doc/api/*',
       'doc/examples/jest_react/*.js',
       'lib/core/imports/polyfills.js',
