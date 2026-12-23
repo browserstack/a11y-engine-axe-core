@@ -6,6 +6,8 @@ describe('aria-valid-attr-value', () => {
   const checkContext = axe.testUtils.MockCheckContext();
   const fixtureSetup = axe.testUtils.fixtureSetup;
   const shadowCheckSetup = axe.testUtils.shadowCheckSetup;
+  // a11y-rule-aria-valid-attr-value: the fork's shadow DOM tests below need this
+  const shadowSupported = axe.testUtils.shadowSupport.v1;
   const validAttrValueCheck = axe.testUtils.getCheckEvaluate(
     'aria-valid-attr-value'
   );
@@ -128,6 +130,17 @@ describe('aria-valid-attr-value', () => {
         visualHelperData: { ariaAttribute: 'aria-controls="test"' }
       }
     });
+  });
+
+  it('should pass on aria-controls with aria-haspopup when the element is in the DOM', () => {
+    const vNode = queryFixture(html`
+      <button id="target" aria-controls="test" aria-haspopup="true">
+        Button
+      </button>
+      <div id="test">Popup</div>
+    `);
+    assert.isTrue(validAttrValueCheck.call(checkContext, null, null, vNode));
+    assert.isNull(checkContext._data);
   });
 
   it('should pass on aria-owns and aria-expanded=false when the element is not in the DOM', () => {
@@ -324,6 +337,20 @@ describe('aria-valid-attr-value', () => {
           vNode
         )
       );
+    });
+  });
+
+  describe('elementInternals', () => {
+    it('skips aria-controls check when aria-expanded=false is set via elementInternals', () => {
+      const vNode = axe.testUtils.queryFixture(html`
+        <testutils-element
+          id="target"
+          no-role
+          aria-controls="nonexistent"
+          with-aria-expanded="false"
+        ></testutils-element>
+      `);
+      assert.isTrue(validAttrValueCheck.call(checkContext, null, null, vNode));
     });
   });
 

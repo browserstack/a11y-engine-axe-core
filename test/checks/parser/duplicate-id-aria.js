@@ -17,7 +17,14 @@ describe('duplicate-id-aria', function () {
   it('returns true and emits no reviewPayload when the id is unique', function () {
     fixtureSetup('<div id="solo"></div>');
     var node = fixture.querySelector('#solo');
-    assert.isTrue(checkEvaluate.call(checkContext, node, options));
+    assert.isTrue(
+      checkEvaluate.call(
+        checkContext,
+        node,
+        options,
+        axe.utils.getNodeFromTree(node)
+      )
+    );
     assert.equal(checkContext._data.id, 'solo');
     assert.notProperty(checkContext._data, 'reviewPayload');
     assert.deepEqual(checkContext._relatedNodes, []);
@@ -28,7 +35,14 @@ describe('duplicate-id-aria', function () {
       '<div id="dup"></div><div id="dup"></div><div id="dup"></div>'
     );
     var node = fixture.querySelector('div');
-    assert.isFalse(checkEvaluate.call(checkContext, node, options));
+    assert.isFalse(
+      checkEvaluate.call(
+        checkContext,
+        node,
+        options,
+        axe.utils.getNodeFromTree(node)
+      )
+    );
 
     assert.equal(checkContext._data.id, 'dup');
     var visualHelperData = checkContext._data.reviewPayload.visualHelperData;
@@ -42,9 +56,19 @@ describe('duplicate-id-aria', function () {
   it('emits additively — the reviewPayload option does not change the verdict', function () {
     fixtureSetup('<div id="dup"></div><div id="dup"></div>');
     var node = fixture.querySelector('div');
-    var withOption = checkEvaluate.call(checkContext, node, options);
+    var withOption = checkEvaluate.call(
+      checkContext,
+      node,
+      options,
+      axe.utils.getNodeFromTree(node)
+    );
     checkContext.reset();
-    var withoutOption = checkEvaluate.call(checkContext, node, {});
+    var withoutOption = checkEvaluate.call(
+      checkContext,
+      node,
+      {},
+      axe.utils.getNodeFromTree(node)
+    );
     assert.equal(withOption, withoutOption);
     assert.isFalse(withOption);
   });

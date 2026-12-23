@@ -44,6 +44,8 @@ module.exports = function (grunt) {
 
   grunt.initConfig({
     pkg: grunt.file.readJSON('package.json'),
+    // [a11y-core]: upstream's lib/intro.stub reads <%= year %> since 4.13.0
+    year: grunt.template.today('yyyy'),
     clean: {
       core: ['dist', 'tmp/core', 'tmp/rules.js', 'axe.js', 'axe.*.js'],
       tests: ['tmp/integration-tests']

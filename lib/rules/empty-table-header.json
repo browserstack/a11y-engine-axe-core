@@ -10,6 +10,6 @@
     "needsReviewConfidence": 49.99
   },
   "all": [],
-  "any": ["has-visible-text"],
+  "any": ["has-visible-text", "presentational-role"],
   "none": []
 }

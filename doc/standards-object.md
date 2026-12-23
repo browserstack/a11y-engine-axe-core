@@ -32,6 +32,7 @@ The [`ariaAttrs`](../lib/standards/aria-attrs.js) object defines valid ARIA attr
 
 - `aria-valid-attr` - Checks if the attribute name exists in the object.
 - `aria-valid-attr-value` - Checks if the attribute value is valid for its type.
+- `aria-allowed-attr` - Checks case-sensitive values against the attribute's default value.
 - `aria-unsupported-attr` - Checks if the attribute has the `unsupported` property.
 
 ### Structure
@@ -45,11 +46,14 @@ The [`ariaAttrs`](../lib/standards/aria-attrs.js) object defines valid ARIA attr
   - `string` - String attributes accept any string (e.g. `aria-label`).
   - `decimal` - Decimal attributes accept any number or decimal value (e.g. `aria-valuemax`).
   - `int` - Integer attributes only accept whole number values (e.g. `aria-level`).
+- `prop` - string(optional). The `ElementInternals` or AOM (Accessibility Object Model) property name for the attribute.
 - `values` - array(required for only `mntoken` and `mntokens`). The list of valid values for the attribute.
 - `minValue` - number(required for only `int`). The minimum value allowed for the attribute.
 - `allowEmpty` - boolean(optional, default `false`). If the attribute is allowed to have no value.
 - `global` - boolean(optional, default `false`). If the attribute is a [global ARIA attribute](https://www.w3.org/TR/wai-aria-1.1/#global_states).
 - `unsupported` - boolean(optional, default `false`). If the attribute is unsupported. Use this property to disable an attribute.
+- `caseInsensitive` - boolean(optional, default `false`). If the value of the attribute is case insensitive.
+- `defaultValue` - string(optional). The value used when the attribute is missing. `aria-allowed-attr` uses it to report incorrectly cased values as incomplete when they match the default, or as failures otherwise. Unrecognized `aria-current` values are treated as `true`, so incorrectly cased values of `aria-current` fail even when they match its missing-attribute default.
 
 ## Aria Roles
 
@@ -95,9 +99,10 @@ The [`htmlElms`](../lib/standards/html-elms.js) object defines valid HTML elemen
 
 ### Used by Rules
 
-- `aria-allowed-attr` - Checks if the attribute can be used on the element from the `noAriaAttrs` and `allowedAriaAttrs` properties.
+- `aria-allowed-attr` - Checks if the attribute can be used on the element from the `allowedAriaAttrs` properties.
 - `aria-allowed-role` - Checks if the role can be used on the HTML element from the `allowedRoles` property.
 - `aria-required-attrs` - Checks if any required attrs are defined implicitly on the element from the `implicitAttrs` property.
+- `aria-prohibited-attrs` - Checks if the attribute should not be used on the element from the `namingProhibited` property.
 
 ### Structure
 
@@ -109,7 +114,7 @@ The [`htmlElms`](../lib/standards/html-elms.js) object defines valid HTML elemen
   - `embedded`
   - `interactive`
 - `allowedRoles` - boolean or array(required). If element is allowed to use ARIA roles, a value of `true` means any role while a list of roles means only those are allowed. A value of `false` means no roles are allowed.
-- `noAriaAttrs` - boolean(optional. Defaults `true`). If the element is allowed to use global ARIA attributes and any allowed for the elements role.
+- `namingProhibited` - boolean(optional. Default: `false`). If the element is not allowed to specify an aria-label or aria-labelledby attribute.
 - `allowedAriaAttrs` - array(optional). If specified, restricts which ARIA attributes may be used with this element (when no explicit role is set). Used by the `aria-allowed-attr` rule.
 - `shadowRoot` - boolean(optional. Default `false`). If the element is allowed to have a shadow root.
 - `implicitAttrs` - object(optional. Default `{}`). Any implicit ARIA attributes for the element and their default value.
@@ -133,7 +138,7 @@ meta: {
         }
     },
     allowedRoles: false,
-    noAriaAttrs: true
+    allowedAriaAttrs: []
 }
 ```
 
