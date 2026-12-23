@@ -1,7 +1,7 @@
 {
   "name": "axe-core",
   "description": "Accessibility engine for automated Web UI testing",
-  "version": "4.13.0",
+  "version": "4.14.1",
   "license": "MPL-2.0",
   "engines": {
     "node": ">=4"
@@ -135,11 +135,12 @@
     "chromedriver": "156.0.0",
     "clean-jsdoc-theme": "^4.2.17",
     "clone": "^2.1.2",
-    "colorjs.io": "0.4.3",
+    "colorjs.io": "0.7.1",
     "conventional-commits-parser": "^5.0.0",
     "core-js": "^3.27.1",
+    "core-js-pure": "^3.27.1",
     "css-selector-parser": "^1.4.1",
-    "emoji-regex": "^10.2.1",
+    "emoji-regex": "^11.0.0",
     "es6-promise": "^4.2.8",
     "esbuild": "0.28.1",
     "eslint": "^9.2.0",
