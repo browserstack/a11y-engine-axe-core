@@ -624,6 +624,69 @@ describe('axe.utils.getSelector', () => {
     assert.equal(axe.utils.getSelector(img2), 'img[src$="logo.png"]');
   });
 
+  // [a11y-critical]: a URL attribute with no suffix form still counts as a match
+  describe('URL that has no short form but ends like another one', () => {
+    [
+      ['a query string', 'a', 'href', '/login?next=/pricing', '/x/pricing'],
+      [
+        'a long last part',
+        'a',
+        'href',
+        '/complete-guide-to-accessibility',
+        '/accessibility'
+      ],
+      [
+        'a long hash',
+        'a',
+        'href',
+        '/a-long-page-name-here#pricing',
+        '#pricing'
+      ],
+      ['src', 'img', 'src', '/cdn?u=/a/logo.png', '/b/logo.png'],
+      ['data-src', 'img', 'data-src', '/cdn?u=/a/logo.png', '/b/logo.png']
+    ].forEach(([name, tag, attr, otherUrl, url]) => {
+      it(`should return a unique selector: ${name}`, () => {
+        const other = document.createElement(tag);
+        other.setAttribute(attr, otherUrl);
+        const target = document.createElement(tag);
+        target.setAttribute(attr, url);
+        const nav = document.createElement('nav');
+        nav.appendChild(other);
+        const p = document.createElement('p');
+        p.appendChild(target);
+
+        fixtureSetup([nav, p]);
+        const selector = axe.utils.getSelector(target);
+        const matches = Array.from(document.querySelectorAll(selector));
+        assert.deepEqual(matches, [target], selector);
+      });
+    });
+
+    it('should add nth-child when the other URL is on a sibling', () => {
+      const other = document.createElement('a');
+      other.setAttribute('href', '/login?next=/pricing');
+      const target = document.createElement('a');
+      target.setAttribute('href', '/x/pricing');
+
+      fixtureSetup([other, target]);
+      assert.equal(
+        axe.utils.getSelector(target),
+        'a[href$="pricing"]:nth-child(2)'
+      );
+    });
+
+    it('should return a unique selector for an element inside such a link', () => {
+      fixtureSetup(
+        '<nav><a href="/login?next=/pricing"><b>Log in</b></a></nav>' +
+          '<p><a href="/x/pricing"><b>Pricing</b></a></p>'
+      );
+      const target = fixture.querySelector('p b');
+      const selector = axe.utils.getSelector(target);
+      const matches = Array.from(document.querySelectorAll(selector));
+      assert.deepEqual(matches, [target], selector);
+    });
+  });
+
   it('should escape href attributes', () => {
     const link1 = document.createElement('a');
     link1.setAttribute('href', '//deque.com/about/');
