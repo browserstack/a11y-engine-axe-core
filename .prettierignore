@@ -1,5 +1,7 @@
 node_modules/
+pnpm-lock.yaml
 doc/api
-tmp/
 axe.js
 axe.min.js
+axe.*.js
+tmp/

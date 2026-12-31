@@ -1,5 +1,6 @@
 describe('presentational-role', () => {
   const fixture = document.getElementById('fixture');
+  const html = axe.testUtils.html;
   const queryFixture = axe.testUtils.queryFixture;
   const checkEvaluate = axe.testUtils.getCheckEvaluate('presentational-role');
   const checkContext = axe.testUtils.MockCheckContext();
@@ -21,6 +22,19 @@ describe('presentational-role', () => {
 
     assert.isTrue(checkEvaluate.call(checkContext, null, null, vNode));
     assert.deepEqual(checkContext._data.role, 'presentation');
+  });
+
+  it('should detect a role inherited from a presentational table', () => {
+    const vNode = queryFixture(html`
+      <table role="none">
+        <tr>
+          <th id="target"></th>
+        </tr>
+      </table>
+    `);
+
+    assert.isTrue(checkEvaluate.call(checkContext, null, null, vNode));
+    assert.deepEqual(checkContext._data.role, 'none');
   });
 
   it('should return false when role !== none', () => {
@@ -60,6 +74,17 @@ describe('presentational-role', () => {
 
     assert.isFalse(checkEvaluate.call(checkContext, null, null, vNode));
     assert.deepEqual(checkContext._data.messageKey, 'both');
+  });
+
+  it('does not trigger conflict resolution for a global aria attribute set via element internals', () => {
+    // internals do not participate in role conflict resolution; no browser
+    // supports it yet (see issue #5162), so the presentational role sticks
+    const vNode = queryFixture(
+      '<testutils-element id="target" no-role role="none" with-aria-live="assertive">x</testutils-element>'
+    );
+
+    assert.isTrue(checkEvaluate.call(checkContext, null, null, vNode));
+    assert.deepEqual(checkContext._data.role, 'none');
   });
 
   it('should return false for iframe element with role=none and title', () => {

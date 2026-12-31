@@ -37,12 +37,33 @@ describe('aria-practices', function () {
       'target-size',
       'heading-order', // w3c/aria-practices#2119
       'scrollable-region-focusable' // w3c/aria-practices#2114
-    ]
+    ],
+    // axe recognizes the aria-actions attribute (dequelabs/axe-core#5199) but
+    // not yet the authoring pattern: action controls associated via aria-actions
+    // still trip these structural rules. Tracked in dequelabs/axe-core#5215.
+    'tabs/examples/tabs-actions.html': ['aria-required-children'],
+    'listbox/examples/listbox-actions.html': ['nested-interactive'],
+    // all landmark pages have a sidebar link that uses the visible text label of
+    // "Asst. Tech." with an aria-label of "Assistive Technology" which fails
+    // the label-content-name-mismatch rule
+    'landmarks/examples/search.html': ['label-content-name-mismatch'],
+    'landmarks/examples/resources.html': ['label-content-name-mismatch'],
+    'landmarks/examples/region.html': ['label-content-name-mismatch'],
+    'landmarks/examples/navigation.html': ['label-content-name-mismatch'],
+    'landmarks/examples/main.html': ['label-content-name-mismatch'],
+    'landmarks/examples/general-principles.html': [
+      'label-content-name-mismatch'
+    ],
+    'landmarks/examples/form.html': ['label-content-name-mismatch'],
+    'landmarks/examples/contentinfo.html': ['label-content-name-mismatch'],
+    'landmarks/examples/complementary.html': ['label-content-name-mismatch'],
+    'landmarks/examples/banner.html': ['label-content-name-mismatch'],
+    'landmarks/examples/at.html': ['label-content-name-mismatch'],
+    'landmarks/examples/HTML5.html': ['label-content-name-mismatch']
   };
 
   const skippedPages = [
-    'toolbar/examples/help.html', // Embedded into another page
-    'tabs/examples/tabs-actions.html' // dequelabs/axe-core#4584
+    'toolbar/examples/help.html' // Embedded into another page
   ];
 
   it('finds examples', () => {

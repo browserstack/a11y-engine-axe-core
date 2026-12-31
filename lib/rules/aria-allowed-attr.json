@@ -17,7 +17,11 @@
     "help": "Elements must only use supported ARIA attributes",
     "needsReviewConfidence": 49.99
   },
-  "all": ["aria-allowed-attr", "aria-allowed-attr-elm"],
+  "all": [
+    "aria-allowed-attr",
+    "aria-allowed-attr-elm",
+    "aria-no-deprecated-attr"
+  ],
   "any": [],
   "none": ["aria-unsupported-attr"]
 }

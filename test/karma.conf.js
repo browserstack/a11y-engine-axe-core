@@ -68,6 +68,36 @@ if (testFiles.length) {
   });
 }
 
+// [a11y-core]: the fork's run and frame code calls a global `a11yEngine`,
+// which only exists once axe is bundled into the engine. Without it the frame
+// tests never get a reply and time out. The stub is put in front of axe.js, so
+// that it is also there in the test frames, which load /axe.js themselves.
+var a11yEngineStub = [
+  'window.a11yEngine = window.a11yEngine || {',
+  '  getErrors: function () { return {}; },',
+  '  clearErrors: function () {},',
+  '  mergeErrors: function () {},',
+  '  setup: function () {},',
+  '  errorHandler: {',
+  '    addCheckError: function () {},',
+  '    addRuleError: function () {},',
+  '    addNonCheckError: function () {}',
+  '  }',
+  '};',
+  ''
+].join('\n');
+
+var a11yEngineStubPreprocessor = {
+  'preprocessor:a11y-engine-stub': [
+    'factory',
+    function () {
+      return function (content, file, done) {
+        done(null, a11yEngineStub + content);
+      };
+    }
+  ]
+};
+
 module.exports = function (config) {
   config.set({
     basePath: '../',
@@ -81,7 +111,8 @@ module.exports = function (config) {
       'karma-chrome-launcher',
       'karma-firefox-launcher',
       'karma-ie-launcher',
-      require('./integration/rules/preprocessor')
+      require('./integration/rules/preprocessor'),
+      a11yEngineStubPreprocessor
     ],
     frameworks: ['mocha', 'chai', 'sinon'],
     files: [
@@ -113,7 +144,8 @@ module.exports = function (config) {
     browsers: ['ChromeHeadless'],
     reporters: ['spec'],
     preprocessors: {
-      'test/integration/rules/**/*.json': ['integration']
+      'test/integration/rules/**/*.json': ['integration'],
+      'axe.js': ['a11y-engine-stub']
     },
     client: {
       useIframe: false,
