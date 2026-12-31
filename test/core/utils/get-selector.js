@@ -624,6 +624,16 @@ describe('axe.utils.getSelector', () => {
     assert.equal(axe.utils.getSelector(img2), 'img[src$="logo.png"]');
   });
 
+  // [a11y-critical]: axe.min.js must not test whether the selector is still
+  // empty (`p ? ' > ' + p : ''`). Some minifiers get that test wrong when they
+  // minify axe.min.js a second time, which cuts the selector to one link.
+  it('has no empty-selector test in axe.min.js', async () => {
+    const source = await (await fetch('/axe.min.js')).text();
+    const emptyTest = /([\w$]+)\s*\?\s*(["'`]) > \2\s*\+\s*\1/;
+    assert.isTrue(source.includes('.selectorString'), 'axe.min.js is loaded');
+    assert.isFalse(emptyTest.test(source), 'found `p ? " > " + p`');
+  });
+
   // [a11y-critical]: a URL attribute with no suffix form still counts as a match
   describe('URL that has no short form but ends like another one', () => {
     [
